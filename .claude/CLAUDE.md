@@ -1,6 +1,6 @@
 # dotfile
 
-Linux/WSL2 環境向けの個人dotfileリポジトリ。zsh・neovim・bash・miseなどの設定をシンボリックリンクで管理する。
+Linux/WSL2 と macOS 向けの個人dotfileリポジトリ。OS 差分はブランチではなくファイル単位で分ける。zsh・neovim・bash・miseなどの設定をシンボリックリンクで管理する。
 
 ## 構成
 
@@ -8,9 +8,13 @@ Linux/WSL2 環境向けの個人dotfileリポジトリ。zsh・neovim・bash・m
 .
 ├── nvim/          → ~/.config/nvim
 ├── zsh/           → ~/.zshrc, ~/.p10k.zsh
+│   └── os/        # OS 別設定（darwin.zsh / linux.zsh）。.zshrc が $OSTYPE で読み分ける
 ├── bash/          → ~/.bashrc, ~/.bash_aliases
 ├── mise/          → ~/.config/mise
-├── install.sh     # パッケージインストール（apt, starship, oh-my-zsh等）
+├── karabiner/     → ~/.config/karabiner（macOS のみ。ディレクトリごとリンクする）
+├── install.sh     # uname で install/mac.sh か install/linux.sh を選び、最後に install/common.sh
+├── install/       # linux.sh (apt) / mac.sh (Homebrew) / common.sh (oh-my-zsh, mise 等)
+├── Brewfile       # macOS のパッケージ一覧
 └── Makefile       # シンボリックリンク作成・削除
 ```
 
@@ -19,10 +23,15 @@ Linux/WSL2 環境向けの個人dotfileリポジトリ。zsh・neovim・bash・m
 ```bash
 make install    # install.sh実行 + シンボリックリンク作成 + mise install
 make uninstall  # シンボリックリンク削除のみ（パッケージはアンインストールしない）
+make link       # シンボリックリンク作成のみ
 ```
 
 ## 注意
 
 - `make install` は冪等。既にインストール済みのものはスキップする。
 - `.gitconfig` はシンボリックリンクではなく `[include]` で取り込む形式。
-- `make uninstall` はシンボリックリンクを削除するだけで、パッケージはそのまま残る。
+- `make uninstall` はシンボリックリンクを削除するだけで、パッケージはそのまま残る。実ファイルには触らない。
+- `make link` は既存の実ファイルを `<name>.bak` に退避してからリンクを張る。
+- リンク対象を増やすときは Makefile の `LINKS` に追加する。
+- OS 固有の設定は `zsh/os/*.zsh` や `install/*.sh` に置き、共通ファイルに `if` を散らさない。
+- Karabiner はファイル単体ではなくディレクトリをリンクする（公式推奨。ファイル単体だと変更検知されない）。`automatic_backups/` は .gitignore 済み。

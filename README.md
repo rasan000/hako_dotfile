@@ -1,10 +1,12 @@
 # overview
 
-My Setting File for Ubuntu24.04.(wsl)
+My Setting File for Ubuntu24.04 (wsl) / macOS.
+
+`make install` は OS を判定して `install/linux.sh` (apt) か `install/mac.sh` (Homebrew + `Brewfile`) を実行する。
 
 # Prerequisites
 
-Before running the setup, install the following on Windows:
+Before running the setup, install the following on Windows (macOS: `Brewfile` installs MesloLGS Nerd Font):
 
 ## Nerd Font Installation (Required for Powerlevel10k theme)
 
@@ -19,7 +21,7 @@ Before running the setup, install the following on Windows:
 # command
 - make install -> Install dotfiles only
 - make uninstall -> Remove all symlinks
-- make backup-vscode -> backup vscode setting
+- make link -> Create symlinks only (existing files are moved to *.bak)
 
 # windows
 

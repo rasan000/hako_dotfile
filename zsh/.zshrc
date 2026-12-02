@@ -7,6 +7,15 @@ if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
+# dotfiles の zsh ディレクトリ（OS 別設定・aliases の読み込みに使う）
+DOTFILES_DIR="$(dirname "$(readlink -f "$HOME/.zshrc")")"
+
+# OS 別設定（PATH などを先に通すため oh-my-zsh より前に読み込む）
+case "$OSTYPE" in
+  darwin*) source "$DOTFILES_DIR/os/darwin.zsh" ;;
+  linux*)  source "$DOTFILES_DIR/os/linux.zsh" ;;
+esac
+
 # Oh My Zsh configuration
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="powerlevel10k/powerlevel10k"
@@ -16,11 +25,13 @@ plugins=(
   git
   z
   aws
-  command-not-found
   colored-man-pages
   zsh-autosuggestions
   zsh-syntax-highlighting
 )
+
+# OS 別ファイルで ZSH_OS_PLUGINS を定義していれば追加
+plugins+=("${ZSH_OS_PLUGINS[@]}")
 
 source $ZSH/oh-my-zsh.sh
 
@@ -45,13 +56,11 @@ unsetopt LIST_BEEP
 # PATH exports
 export PATH="$PATH:$HOME/.local/bin"
 export PATH="$PATH:$HOME/usr/local/bin/" # aws_cli_completer
-export PATH="$PATH:/opt/nvim/"
 export PATH="$HOME/.cargo/bin:$PATH"
 bindkey '^[[A' history-substring-search-up
 bindkey '^[[B' history-substring-search-down
 
 # Load aliases
-DOTFILES_DIR="$(dirname "$(readlink -f "$HOME/.zshrc")")"
 [ -f "$DOTFILES_DIR/aliases.zsh" ] && source "$DOTFILES_DIR/aliases.zsh"
 
 # Alternative: Starship prompt (uncomment to use instead of powerlevel10k)
@@ -63,15 +72,5 @@ DOTFILES_DIR="$(dirname "$(readlink -f "$HOME/.zshrc")")"
 # mise
 eval "$(~/.local/bin/mise activate zsh)"
 
-# fix vscode start failed error
-# https://qiita.com/iwaiktos/items/33ab69a42c3a1cc35dfb
-fix_wsl2_interop() {
-    for i in $(pstree -np -s $$ | grep -o -E '[0-9]+'); do
-        if [[ -e "/run/WSL/${i}_interop" ]]; then
-            export WSL_INTEROP=/run/WSL/${i}_interop
-        fi
-    done
-}
-
-eval "$(uv generate-shell-completion bash)"
-
+# uv completion
+command -v uv >/dev/null && eval "$(uv generate-shell-completion zsh)"
