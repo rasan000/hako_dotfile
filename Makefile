@@ -2,27 +2,29 @@
 # Variables
 DOTFILES_DIR := $(shell pwd)
 HOME_DIR := $(HOME)
+UNAME_S := $(shell uname -s)
 
-# Targets for dotfiles
-WINDOWS_USER := $(shell cmd.exe /c "echo %USERNAME%" 2>/dev/null | tr -d '\r\n')
-VSCODE_SETTINGS_SRC := /mnt/c/Users/$(WINDOWS_USER)/AppData/Roaming/Code/User/settings.json
-VSCODE_SETTINGS_DST := $(DOTFILES_DIR)/vscode/settings.json
+# dotfiles 内のパス:リンク先 の組
+LINKS := \
+	mise:.config/mise \
+	.vimrc:.vimrc \
+	.tmux.conf:.tmux.conf \
+	zsh/.zshrc:.zshrc \
+	zsh/.p10k.zsh:.p10k.zsh \
+	bash/.bashrc:.bashrc \
+	bash/.bash_aliases:.bash_aliases
 
-.PHONY: install uninstall backup-vscode
+# macOS 専用のリンク
+ifeq ($(UNAME_S),Darwin)
+LINKS += karabiner:.config/karabiner
+endif
 
-install: 
-	# remove symlinks
-	@make uninstall
-	# install sh file
-	@sh install.sh
-	# make mise symlink
-	@ln -sfn $(DOTFILES_DIR)/mise $(HOME_DIR)/.config/mise
-	@ln -sfn $(DOTFILES_DIR)/.vimrc $(HOME_DIR)/.vimrc
-	@ln -sfn $(DOTFILES_DIR)/.tmux.conf $(HOME_DIR)/.tmux.conf
-	@ln -sfn $(DOTFILES_DIR)/zsh/.zshrc $(HOME_DIR)/.zshrc
-	@ln -sfn $(DOTFILES_DIR)/bash/.bashrc $(HOME_DIR)/.bashrc
-	@ln -sfn $(DOTFILES_DIR)/bash/.bash_aliases $(HOME_DIR)/.bash_aliases
-	@ln -sfn $(DOTFILES_DIR)/zsh/.p10k.zsh $(HOME_DIR)/.p10k.zsh
+.PHONY: install uninstall link
+
+install:
+	# install packages (OS 判定は install.sh 側)
+	@bash install.sh
+	@$(MAKE) --no-print-directory link
 	# setting gitconfig
 	@echo "Setting up .gitconfig..."
 	@if [ ! -f $(HOME_DIR)/.gitconfig ]; then \
@@ -37,22 +39,28 @@ install:
 		echo "Dotfiles .gitconfig already included"; \
 	fi
 	# mise install
-	@ cd ~ && mise install
+	@cd ~ && ~/.local/bin/mise install
 	@echo "Install and Symlinks created!"
 
-backup-vscode:
-	@mkdir -p $(DOTFILES_DIR)/vscode
-	@cp /mnt/c/Users/$(WINDOWS_USER)/AppData/Roaming/Code/User/settings.json    $(DOTFILES_DIR)/vscode/settings.json
-	@cp /mnt/c/Users/$(WINDOWS_USER)/AppData/Roaming/Code/User/keybindings.json $(DOTFILES_DIR)/vscode/keybindings.json
-	@echo "VSCode settings backed up to vscode/"
+# シンボリックリンク作成。既存の実ファイル/ディレクトリは <name>.bak に退避する
+link:
+	@mkdir -p $(HOME_DIR)/.config
+	@for pair in $(LINKS); do \
+		src="$(DOTFILES_DIR)/$${pair%%:*}"; \
+		dst="$(HOME_DIR)/$${pair##*:}"; \
+		if [ -e "$$dst" ] && [ ! -L "$$dst" ]; then \
+			echo "Backup: $$dst -> $$dst.bak"; \
+			mv "$$dst" "$$dst.bak"; \
+		fi; \
+		ln -sfn "$$src" "$$dst"; \
+		echo "Linked: $$dst -> $$src"; \
+	done
 
+# シンボリックリンクだけを削除する（実ファイルには触らない）
 uninstall:
 	@echo "Removing dotfile symlinks..."
-	@rm -f $(HOME_DIR)/.vimrc
-	@rm -f $(HOME_DIR)/.tmux.conf
-	@rm -f $(HOME_DIR)/.zshrc
-	@rm -f $(HOME_DIR)/.p10k.zsh
-	@rm -f $(HOME_DIR)/.bashrc
-	@rm -f $(HOME_DIR)/.bash_aliases
-	@rm -rf $(HOME_DIR)/.config/mise
+	@for pair in $(LINKS); do \
+		dst="$(HOME_DIR)/$${pair##*:}"; \
+		if [ -L "$$dst" ]; then rm "$$dst"; echo "Removed: $$dst"; fi; \
+	done
 	@echo "Symlinks removed!"
