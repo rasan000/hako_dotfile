@@ -19,28 +19,27 @@ ifeq ($(UNAME_S),Darwin)
 LINKS += karabiner:.config/karabiner
 endif
 
-.PHONY: install uninstall link
+.PHONY: install uninstall link gitconfig
 
 install:
 	# install packages (OS 判定は install.sh 側)
 	@bash install.sh
 	@$(MAKE) --no-print-directory link
-	# setting gitconfig
-	@echo "Setting up .gitconfig..."
-	@if [ ! -f $(HOME_DIR)/.gitconfig ]; then \
-		echo "Creating new .gitconfig"; \
-		touch $(HOME_DIR)/.gitconfig; \
-	fi
-	@if ! grep -q "path = $(DOTFILES_DIR)/.gitconfig" $(HOME_DIR)/.gitconfig 2>/dev/null; then \
-		echo "[include]" >> $(HOME_DIR)/.gitconfig; \
-		echo "    path = $(DOTFILES_DIR)/.gitconfig" >> $(HOME_DIR)/.gitconfig; \
-		echo "Added include for dotfiles .gitconfig"; \
-	else \
-		echo "Dotfiles .gitconfig already included"; \
-	fi
+	@$(MAKE) --no-print-directory gitconfig
 	# mise install
 	@cd ~ && ~/.local/bin/mise install
 	@echo "Install and Symlinks created!"
+
+# ~/.gitconfig から git/common.gitconfig を include する（旧 .gitconfig の参照は置き換える）
+gitconfig:
+	@new="$(DOTFILES_DIR)/git/common.gitconfig"; old="$(DOTFILES_DIR)/.gitconfig"; \
+	if git config --global --get-all include.path | grep -qxF "$$new"; then \
+		git config --global --fixed-value --unset-all include.path "$$old" || true; \
+		echo "common.gitconfig already included"; \
+	else \
+		git config --global --fixed-value --replace-all include.path "$$new" "$$old"; \
+		echo "Included $$new in ~/.gitconfig"; \
+	fi
 
 # シンボリックリンク作成。既存の実ファイル/ディレクトリは <name>.bak に退避する
 link:
