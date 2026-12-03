@@ -77,3 +77,6 @@ command -v direnv >/dev/null && eval "$(direnv hook zsh)"
 
 # uv completion
 command -v uv >/dev/null && eval "$(uv generate-shell-completion zsh)"
+
+# マシン固有の設定（リポジトリ管理外。最後に読むので上の設定を上書きできる）
+[[ -f ~/.zshrc.local ]] && source ~/.zshrc.local

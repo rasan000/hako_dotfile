@@ -35,7 +35,16 @@ alias kvs='kubectl view-secret -a'
 alias t='tmux'
 alias tkp='tmux kill-pane -a'
 alias tki='tmux kill-server'
+# IDE 風レイアウト（左 70% / 右 30% を上下 2 分割）。tmux の中なら tmux、そうでなければ WezTerm のペインで作る
 ide() {
+    if [ -z "$TMUX" ] && [ -n "$WEZTERM_PANE" ]; then
+        local right
+        wezterm cli set-tab-title "IDE"
+        right=$(wezterm cli split-pane --right --percent 30)
+        wezterm cli split-pane --pane-id "$right" --bottom --percent 50 >/dev/null
+        wezterm cli activate-pane --pane-id "$WEZTERM_PANE"
+        return
+    fi
     tmux rename-window "IDE"
     tmux split-window -h -p 30    # 右列(30%)を作成
     tmux select-pane -L           # 左列に戻る
