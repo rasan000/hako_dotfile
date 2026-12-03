@@ -11,13 +11,7 @@ brew "luarocks"
 brew "neovim"
 brew "vim"
 brew "tmux"
-brew "ripgrep"
-brew "fd"
-brew "tree-sitter-cli"
-brew "lazygit"
-brew "gh"
-brew "direnv"
-brew "starship"  # 公式インストーラは /usr/local/bin 前提で Apple Silicon では失敗する
+# rg / fd / lazygit / gh などの単体 CLI は mise/config.toml で管理（Linux と共通）
 
 # languages
 brew "rust"

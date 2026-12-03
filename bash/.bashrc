@@ -138,5 +138,6 @@ bind 'set bell-style none'
 
 # mise (formerly rtx) activation
 if [[ -z "${MISE_SHELL}" ]]; then
-  eval "$(~/.local/bin/mise activate zsh)"
-fieval "$(uv generate-shell-completion bash)"
+  eval "$(~/.local/bin/mise activate bash)"
+fi
+eval "$(uv generate-shell-completion bash)"

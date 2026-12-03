@@ -16,15 +16,8 @@ sudo apt install -y wl-clipboard
 
 # Install rust
 sudo apt install -y cargo
-cargo install tree-sitter-cli
 
-# Install ripgrep
-sudo apt install -y ripgrep
-
-# Install fd（Ubuntu ではコマンド名が fdfind なので fd でも呼べるようにする）
-sudo apt install -y fd-find
-mkdir -p "$HOME/.local/bin"
-ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
+# rg / fd / lazygit / gh / direnv / tree-sitter などの単体 CLI は mise/config.toml で管理（macOS と共通）
 
 # Install vim
 sudo apt remove -y vim
@@ -34,24 +27,8 @@ sudo apt install -y vim-gtk3
 sudo apt install -y golang-go
 sudo go install -v golang.org/x/tools/gopls@latest
 
-# Install GitHub CLI（Ubuntu 標準リポジトリの gh は古いので公式リポジトリから入れる）
-if ! command -v gh &>/dev/null; then
-    sudo mkdir -p -m 755 /etc/apt/keyrings
-    curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg >/dev/null
-    sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list >/dev/null
-    sudo apt update
-    sudo apt install -y gh
-fi
-
-# Install direnv
-sudo apt install -y direnv
-
 # Install aws tools
 sudo apt install -y awscli
-
-# Install lazygit
-sudo apt install -y lazygit
 
 # Install docker
 sudo apt install -y ca-certificates curl

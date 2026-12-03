@@ -1,3 +1,12 @@
 [tools]
 1password = "latest"
 node = "26"
+
+# 単体で動く CLI ツール（macOS / Linux 共通。brew / apt では入れない）
+ripgrep = "latest"
+fd = "latest"
+lazygit = "latest"
+gh = "latest"
+direnv = "latest"
+starship = "latest"
+tree-sitter = "latest"
