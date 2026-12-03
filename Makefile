@@ -17,6 +17,7 @@ LINKS := \
 # macOS 専用のリンク
 ifeq ($(UNAME_S),Darwin)
 LINKS += karabiner:.config/karabiner
+LINKS += wezterm:.config/wezterm
 endif
 
 .PHONY: install uninstall link gitconfig

@@ -72,5 +72,8 @@ bindkey '^[[B' history-substring-search-down
 # mise
 eval "$(~/.local/bin/mise activate zsh)"
 
+# direnv（.envrc のあるディレクトリで環境変数を自動で読み込む）
+command -v direnv >/dev/null && eval "$(direnv hook zsh)"
+
 # uv completion
 command -v uv >/dev/null && eval "$(uv generate-shell-completion zsh)"

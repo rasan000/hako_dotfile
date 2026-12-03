@@ -12,8 +12,11 @@ brew "neovim"
 brew "vim"
 brew "tmux"
 brew "ripgrep"
+brew "fd"
 brew "tree-sitter-cli"
 brew "lazygit"
+brew "gh"
+brew "direnv"
 brew "starship"  # 公式インストーラは /usr/local/bin 前提で Apple Silicon では失敗する
 
 # languages
@@ -33,6 +36,9 @@ brew "docker-buildx"
 # keyboard
 # pkg インストーラで sudo が要るので、手動で入れ済みならスキップ（アプリ自身で更新できる）
 cask "karabiner-elements" unless File.exist?("/Applications/Karabiner-Elements.app")
+
+# terminal
+cask "wezterm" unless File.exist?("/Applications/WezTerm.app")
 
 # font (Powerlevel10k 用)
 cask "font-meslo-lg-nerd-font"

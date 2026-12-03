@@ -13,6 +13,7 @@ Linux/WSL2 と macOS 向けの個人dotfileリポジトリ。OS 差分はブラ�
 ├── mise/          → ~/.config/mise
 ├── git/           # common.gitconfig: 全マシン共通の git 設定（~/.gitconfig から include）
 ├── karabiner/     → ~/.config/karabiner（macOS のみ。ディレクトリごとリンクする）
+├── wezterm/       → ~/.config/wezterm（macOS のみ。WSL では Windows 側の WezTerm が設定を読むためリンクしない）
 ├── install.sh     # uname で install/mac.sh か install/linux.sh を選び、最後に install/common.sh
 ├── install/       # linux.sh (apt) / mac.sh (Homebrew) / common.sh (oh-my-zsh, mise 等)
 ├── Brewfile       # macOS のパッケージ一覧
