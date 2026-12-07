@@ -1,6 +1,6 @@
 -- WezTerm 設定（~/.config/wezterm にディレクトリごとリンクされる）
 -- 保存すると自動で再読み込みされる
--- tmux を使わず WezTerm 単体で完結させる。操作は .tmux.conf と同じ prefix(Ctrl+q) 系に合わせている
+-- tmux を使わず WezTerm 単体で完結させる。キー配置は .tmux.conf に合わせている（prefix だけ WezTerm は Ctrl+q、tmux は Ctrl+b）
 -- ※ Karabiner によりターミナルでは CapsLock / 左Cmd が Ctrl、物理 Ctrl が Cmd として届く
 local wezterm = require("wezterm")
 local act = wezterm.action
@@ -26,7 +26,7 @@ config.inactive_pane_hsb = { saturation = 0.8, brightness = 0.6 }
 config.send_composed_key_when_left_alt_is_pressed = false
 config.send_composed_key_when_right_alt_is_pressed = true
 
--- prefix（tmux の prefix と同じ Ctrl+q）
+-- prefix（Ctrl+q。tmux は Ctrl+b なので、WezTerm 内で tmux を使っても衝突しない）
 config.leader = { key = "q", mods = "CTRL", timeout_milliseconds = 1000 }
 
 -- prefix 待ちの間は右下に表示する
