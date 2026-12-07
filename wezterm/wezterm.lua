@@ -6,10 +6,7 @@ local wezterm = require("wezterm")
 local act = wezterm.action
 local config = wezterm.config_builder()
 
--- 見た目
--- Brewfile の font-meslo-lg-nerd-font。日本語グリフは Meslo に無いのでヒラギノにフォールバック
-config.font = wezterm.font_with_fallback({ "MesloLGS Nerd Font Mono", "Hiragino Sans" })
-config.font_size = 14
+-- 見た目（フォントは OS ごとに os/*.lua で設定する）
 config.color_scheme = "OneHalfDark" -- Windows Terminal の "One Half Dark" 相当。Campbell が好みなら 'Campbell (Gogh)'
 config.window_background_opacity = 0.9
 config.window_padding = { left = 6, right = 6, top = 4, bottom = 4 }
@@ -21,10 +18,6 @@ config.tab_max_width = 32
 
 -- 非アクティブなペインを少し暗くして、どのペインにいるか分かりやすくする
 config.inactive_pane_hsb = { saturation = 0.8, brightness = 0.6 }
-
--- 左 Option を Meta として zsh に送る（Alt+b/f などの単語移動用）。右 Option は記号入力用に残す
-config.send_composed_key_when_left_alt_is_pressed = false
-config.send_composed_key_when_right_alt_is_pressed = true
 
 -- prefix（Ctrl+q。tmux は Ctrl+b なので、WezTerm 内で tmux を使っても衝突しない）
 config.leader = { key = "q", mods = "CTRL", timeout_milliseconds = 1000 }
@@ -65,7 +58,6 @@ config.keys = {
 	-- ペインの最大化切り替え / 閉じる
 	{ key = "z", mods = "LEADER", action = act.TogglePaneZoomState },
 	{ key = "x", mods = "LEADER", action = act.CloseCurrentPane({ confirm = true }) },
-	{ key = "w", mods = "CMD", action = act.CloseCurrentPane({ confirm = true }) },
 
 	-- タブ（tmux の window 相当。.tmux.conf: c = 新規、r = 名前変更）
 	{ key = "c", mods = "LEADER", action = act.SpawnTab("CurrentPaneDomain") },
@@ -103,5 +95,12 @@ config.mouse_bindings = {
 		action = act.PasteFrom("Clipboard"),
 	},
 }
+
+-- OS 固有の設定（フォント・キーなど）を os/<os>.lua から読み込む
+local os_name = wezterm.target_triple:find("windows") and "windows"
+	or wezterm.target_triple:find("darwin") and "darwin"
+if os_name then
+	require("os." .. os_name)(config)
+end
 
 return config
