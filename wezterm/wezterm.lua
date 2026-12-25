@@ -10,8 +10,9 @@ local config = wezterm.config_builder()
 -- Brewfile の font-meslo-lg-nerd-font。日本語グリフは Meslo に無いのでヒラギノにフォールバック
 config.font = wezterm.font_with_fallback({ "MesloLGS Nerd Font Mono", "Hiragino Sans" })
 config.font_size = 14
-config.color_scheme = "OneHalfDark" -- Windows Terminal の "One Half Dark" 相当。Campbell が好みなら 'Campbell (Gogh)'
-config.window_background_opacity = 0.9
+config.color_scheme = "Campbell" -- "One Half Dark","Campbell" 
+config.window_background_opacity = 0.85
+config.macos_window_background_blur = 5
 config.window_padding = { left = 6, right = 6, top = 4, bottom = 4 }
 config.audible_bell = "Disabled"
 
@@ -83,10 +84,6 @@ config.keys = {
 			end),
 		}),
 	},
-
-	-- コピーモード（.tmux.conf: v。中では v で選択開始、y でクリップボードにコピー）/ p で貼り付け
-	{ key = "v", mods = "LEADER", action = act.ActivateCopyMode },
-	{ key = "p", mods = "LEADER", action = act.PasteFrom("Clipboard") },
 }
 
 -- タブ切り替え: Ctrl+数字（CapsLock+数字）と prefix → 数字
