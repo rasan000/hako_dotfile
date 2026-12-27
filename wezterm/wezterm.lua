@@ -6,11 +6,34 @@ local wezterm = require("wezterm")
 local act = wezterm.action
 local config = wezterm.config_builder()
 
+-- windows判定用のフラグ
+local is_windows = false
+if wezterm.target_triple == "x86_64-pc-windows-msvc" then
+	is_windows = true
+end
+
+-- windowsの場合はwslを開く
+if is_windows then
+	config.default_domain = "WSL:Ubuntu-26.04"
+end
+
 -- 見た目
--- Brewfile の font-meslo-lg-nerd-font。日本語グリフは Meslo に無いのでヒラギノにフォールバック
-config.font = wezterm.font_with_fallback({ "MesloLGS Nerd Font Mono", "Hiragino Sans" })
+-- Mac: Brewfile の font-meslo-lg-nerd-font + ヒラギノ / Windows: Hack Nerd Font + 游ゴシック
+-- font_with_fallback は見つからないフォントを飛ばすので、両 OS 分を並べている
+if is_windows then
+	config.font = wezterm.font_with_fallback({
+		"Hack Nerd Font Mono",
+		"Yu Gothic",
+	})
+else
+	config.font = wezterm.font_with_fallback({
+		"MesloLGS Nerd Font Mono",
+		"Hiragino Sans",
+	})
+end
+
 config.font_size = 14
-config.color_scheme = "Campbell" -- "One Half Dark","Campbell" 
+config.color_scheme = "Campbell" -- "One Half Dark","Campbell"
 config.window_background_opacity = 0.85
 config.macos_window_background_blur = 5
 config.window_padding = { left = 6, right = 6, top = 4, bottom = 4 }

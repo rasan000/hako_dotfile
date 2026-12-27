@@ -20,7 +20,7 @@ LINKS += karabiner:.config/karabiner
 LINKS += wezterm:.config/wezterm
 endif
 
-.PHONY: install uninstall link gitconfig
+.PHONY: install uninstall link gitconfig windows
 
 install:
 	# install packages (OS 判定は install.sh 側)
@@ -55,6 +55,11 @@ link:
 		ln -sfn "$$src" "$$dst"; \
 		echo "Linked: $$dst -> $$src"; \
 	done
+
+# windows側に設定ファイルのコピーを行う
+windows:
+	@cp ./wezterm/wezterm.lua /mnt/c/Users/rasan/.wezterm.lua
+
 
 # シンボリックリンクだけを削除する（実ファイルには触らない）
 uninstall:
